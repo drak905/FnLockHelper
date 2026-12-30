@@ -1,0 +1,85 @@
+================================================================
+  FnLockHelper v1.0.0 - Hướng dẫn sử dụng (Windows 10 / 11)
+================================================================
+
+Tiện ích nhỏ gọn giúp bật chế độ Fn Lock bằng phần mềm (ưu tiên
+tăng/giảm âm lượng, độ sáng... mà không cần giữ phím Fn).
+Khớp bố cục phím laptop COLORFUL L1 (Emdoor EM-336).
+
+Không cần cài đặt thêm Python hay phần mềm khác — tiện ích tự
+biên dịch bằng .NET Framework có sẵn trên Windows nên hoàn toàn
+minh bạch và ít bị phần mềm diệt virus / Gmail / Zalo chặn.
+
+----------------------------------------------------------------
+1. CÀI ĐẶT (chỉ cần làm 1 lần)
+----------------------------------------------------------------
+1) Giải nén toàn bộ file ZIP ra một thư mục (đừng chạy trực tiếp
+   bên trong file ZIP).
+2) Nhấp đúp file: CaiDat.bat
+3) Khi xong, biểu tượng "FN" màu xanh sẽ xuất hiện ở góc phải
+   thanh taskbar (cạnh đồng hồ Windows).
+4) Sau khi cài xong, bạn có thể xóa thư mục giải nén nếu muốn
+   (ứng dụng đã được cài vào %LOCALAPPDATA%\FnLockHelper).
+
+* Lưu ý: Trước khi cài, hãy thử nhấn Fn + Esc hoặc xem trong BIOS
+  máy tính — nếu máy đã có sẵn Fn Lock phần cứng thì dùng cách đó
+  sẽ tốt hơn.
+
+----------------------------------------------------------------
+2. CÁCH SỬ DỤNG
+----------------------------------------------------------------
+Khi Fn Lock ĐANG BẬT (icon "FN" màu xanh):
+  - F4  : Tắt / bật tiếng (Mute)
+  - F5  : Giảm âm lượng
+  - F6  : Tăng âm lượng
+  - F8  : Giảm độ sáng màn hình (-5%)
+  - F9  : Tăng độ sáng màn hình (+5%)
+
+Các tổ hợp phím tắt Windows vẫn hoạt động bình thường:
+  Alt + F4, Ctrl + F5, Shift + F10, Alt + F8..F12...
+
+* BẬT / TẮT nhanh Fn Lock:
+  Nhấn tổ hợp:  Ctrl + Alt + Esc
+  Hoặc bấm chuột trái vào biểu tượng "FN" ở khay hệ thống.
+  (Khi tắt, icon chuyển sang màu xám "F5".)
+
+* Tùy chỉnh thêm (chuột phải vào biểu tượng "FN"):
+  - Bật thêm F7  -> Chuyển màn hình (Win + P)
+  - Bật thêm F10-F12 -> Điều khiển nhạc (Trước / Phát-Dừng / Sau)
+  - Đổi bước chỉnh độ sáng: 5% hoặc 10%
+  - Bật/tắt "Tự chạy cùng Windows"
+  - Xem số phiên bản hiện tại (ví dụ: Phiên bản: v1.0.0)
+
+* Lưu ý nếu dùng bàn phím rời USB:
+  Phím F trên bàn phím rời cũng sẽ theo trạng thái Fn Lock.
+  Chỉ cần nhấn Ctrl + Alt + Esc để tạm tắt khi dùng bàn phím rời.
+
+----------------------------------------------------------------
+3. CẬP NHẬT LÊN PHIÊN BẢN MỚI
+----------------------------------------------------------------
+Khi có bản mới (ví dụ v1.1.0):
+1) Giải nén file ZIP mới.
+2) Chạy lại CaiDat.bat — công cụ sẽ tự tắt bản cũ, cập nhật mã
+   nguồn mới, biên dịch lại và GIỮ NGUYÊN cấu hình (config.ini)
+   của bạn.
+3) Chuột phải biểu tượng "FN" để kiểm tra dòng "Phiên bản".
+
+----------------------------------------------------------------
+4. GỠ BỎ HOÀN TOÀN
+----------------------------------------------------------------
+Nhấp đúp file: GoBo.bat
+(Sẽ tắt app, xóa tự chạy cùng Windows và xóa thư mục cài đặt.)
+
+----------------------------------------------------------------
+5. LỊCH SỬ PHIÊN BẢN (CHANGELOG)
+----------------------------------------------------------------
+v1.0.0 (2026-12-30)
+  - Phiên bản đầu tiên cho COLORFUL L1 (Emdoor EM-336).
+  - Mặc định bật Fn Lock cho F4 (Mute), F5/F6 (Âm lượng),
+    F8/F9 (Độ sáng màn hình kèm thanh OSD không chiếm focus).
+  - Hỗ trợ tùy chọn F7 (Win+P) và F10-F12 (Media) trong menu.
+  - Phím tắt bật/tắt nhanh Ctrl + Alt + Esc (chống nhấn lặp).
+  - Tự chạy cùng Windows, lưu cấu hình vào config.ini.
+  - Thêm thông tin phiên bản (v1.0.0) trong menu và thuộc tính EXE.
+  - Đóng gói kèm CaiDat.bat (hỗ trợ nâng cấp giữ nguyên cấu hình)
+    và GoBo.bat.

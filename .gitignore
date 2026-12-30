@@ -1,0 +1,9 @@
+*.exe
+*.zip
+*.pdb
+config.ini
+.no_autostart
+_tmp/
+release/
+Thumbs.db
+.DS_Store
