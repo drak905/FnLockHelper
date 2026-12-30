@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FnLockHelper v1.0.0 — Fn Lock bằng phần mềm cho Windows</title>
+  <meta name="description" content="Tiện ích Fn Lock nhỏ gọn (~24 KB) cho Windows 10/11, dành cho laptop không có phím Fn Lock phần cứng (mặc định COLORFUL L1 / Emdoor EM-336)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080d18;
+      --bg-soft: #0d1526;
+      --card: rgba(18, 28, 48, 0.72);
+      --card-solid: #111b2e;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.45);
+      --text: #eef4ff;
+      --muted: #9fb0c9;
+      --accent: #0078d4;
+      --accent-bright: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.25);
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --off: #64748b;
+      --radius: 18px;
+      --max: 1120px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(900px 520px at 15% -5%, rgba(0, 120, 212, 0.24), transparent 60%),
+        radial-gradient(760px 440px at 90% 10%, rgba(56, 189, 248, 0.14), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    code, kbd {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 0.88em;
+    }
+    kbd {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 7px;
+      background: #17233a;
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+      color: #e2eeff;
+      font-weight: 600;
+    }
+
+    .container {
+      width: min(var(--max), calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    /* NAV */
+    header.nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(8, 13, 24, 0.72);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 66px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 700;
+      font-size: 1.04rem;
+      letter-spacing: -0.01em;
+    }
+    .fn-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0078d4, #28a6ff);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      box-shadow: 0 6px 18px rgba(0, 120, 212, 0.4);
+      transition: background 0.25s, box-shadow 0.25s;
+    }
+    .fn-badge.off {
+      background: #475569;
+      box-shadow: none;
+    }
+    .ver-pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent-bright);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+    .nav-links a:hover { color: #fff; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #0078d4, #1b96f3);
+      color: #fff;
+      box-shadow: 0 10px 26px rgba(0, 120, 212, 0.38);
+    }
+    .btn-primary:hover { box-shadow: 0 12px 32px rgba(56, 189, 248, 0.42); }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(148, 163, 184, 0.38);
+    }
+    .btn-sm { padding: 8px 15px; font-size: 0.86rem; border-radius: 10px; }
+
+    /* HERO */
+    .hero {
+      padding: 72px 0 56px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 44px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(0, 120, 212, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #8fd7ff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    .eyebrow .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 10px var(--ok);
+    }
+    h1 {
+      font-size: clamp(2.1rem, 4.1vw, 3.35rem);
+      line-height: 1.14;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 18px;
+    }
+    h1 span.grad {
+      background: linear-gradient(90deg, #60c5ff, #0092ff, #7ee8fa);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero-sub {
+      color: var(--muted);
+      font-size: 1.04rem;
+      max-width: 540px;
+      margin-bottom: 28px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .hero-meta strong { color: #dbeafe; font-weight: 600; }
+
+    .media-frame {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      background: #0b1220;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55), 0 0 50px rgba(0, 120, 212, 0.16);
+    }
+    .media-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+    .media-caption {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      background: rgba(8, 13, 24, 0.78);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.8rem;
+      color: #dbeafe;
+    }
+
+    /* SECTIONS */
+    section { padding: 62px 0; }
+    .sec-head {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 38px;
+    }
+    .sec-label {
+      color: var(--accent-bright);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    h2 {
+      font-size: clamp(1.65rem, 3vw, 2.3rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+    .sec-head p { color: var(--muted); font-size: 0.98rem; }
+
+    /* SIMULATOR */
+    .sim-card {
+      background: linear-gradient(180deg, rgba(17, 27, 46, 0.92), rgba(10, 17, 30, 0.94));
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+    }
+    .sim-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sim-status {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .sim-status-text strong { display: block; font-size: 0.98rem; }
+    .sim-status-text span { color: var(--muted); font-size: 0.82rem; }
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: rgba(0, 120, 212, 0.16);
+      color: #e0f2fe;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .toggle-btn:hover { background: rgba(0, 120, 212, 0.28); }
+    .toggle-btn.is-off {
+      background: rgba(100, 116, 139, 0.18);
+      border-color: rgba(148, 163, 184, 0.35);
+      color: #cbd5e1;
+    }
+    .opt-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .opt-chip input { accent-color: var(--accent-bright); cursor: pointer; }
+
+    /* KEYBOARD ROW */
+    .kb-chassis {
+      background: linear-gradient(180deg, #d7dde6, #b8c2d0);
+      padding: 16px;
+      border-radius: 16px;
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.65), 0 10px 26px rgba(0, 0, 0, 0.45);
+      overflow-x: auto;
+    }
+    .kb-row {
+      display: grid;
+      grid-template-columns: repeat(13, minmax(58px, 1fr));
+      gap: 8px;
+      min-width: 820px;
+    }
+    .keycap {
+      appearance: none;
+      border: 1px solid #0f172a;
+      background: linear-gradient(180deg, #27303f, #181f2a);
+      color: #f1f5f9;
+      border-radius: 9px;
+      height: 58px;
+      padding: 6px 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #0c1118, inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.2s, background 0.2s;
+      font-family: inherit;
+    }
+    .keycap:hover { border-color: #38bdf8; }
+    .keycap:active, .keycap.pressed {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #0c1118;
+    }
+    .keycap .k-top {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #94a3b8;
+      letter-spacing: 0.02em;
+    }
+    .keycap .k-ico {
+      font-size: 1rem;
+      line-height: 1;
+      color: #cbd5e1;
+    }
+    .keycap.active-fn {
+      border-color: rgba(56, 189, 248, 0.75);
+      background: linear-gradient(180deg, #1b3658, #10243d);
+      box-shadow: 0 3px 0 #0a1728, 0 0 14px rgba(56, 189, 248, 0.22), inset 0 1px 0 rgba(125, 211, 252, 0.35);
+    }
+    .keycap.active-fn .k-ico { color: #7dd3fc; }
+    .keycap.active-fn .k-top { color: #bae6fd; }
+    .keycap.passive { opacity: 0.65; }
+
+    /* SIM SCREEN + OSD */
+    .sim-output {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+    .pipeline {
+      background: rgba(8, 13, 24, 0.68);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .pipeline-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .steps-flow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .flow-node {
+      padding: 12px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      text-align: center;
+      transition: border-color 0.2s, background 0.2s, transform 0.2s;
+    }
+    .flow-node .n-step {
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .flow-node .n-name {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 3px;
+    }
+    .flow-node .n-val {
+      font-size: 0.72rem;
+      color: #7dd3fc;
+      font-family: "JetBrains Mono", monospace;
+      min-height: 1.2em;
+    }
+    .flow-node.lit {
+      border-color: var(--accent-bright);
+      background: rgba(0, 120, 212, 0.22);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 120, 212, 0.25);
+    }
+    .flow-node.bypass {
+      border-color: rgba(251, 191, 36, 0.55);
+      background: rgba(251, 191, 36, 0.12);
+    }
+    .sim-log {
+      margin-top: 14px;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.8);
+      padding: 10px 14px;
+      border-radius: 10px;
+      border-left: 3px solid var(--accent-bright);
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+
+    /* LIVE OSD PREVIEW */
+    .osd-stage {
+      position: relative;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(56, 189, 248, 0.16), transparent 55%),
+        linear-gradient(145deg, #0f1a30, #09101d);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 188px;
+      overflow: hidden;
+    }
+    .osd-screen-metrics {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .osd-screen-metrics strong { color: #f1f5f9; }
+    .osd-pill-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 16px 0 8px;
+    }
+    .osd-pill {
+      width: 245px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: rgba(26, 28, 34, 0.94);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      transition: transform 0.18s ease, opacity 0.2s ease;
+    }
+    .osd-pill.bump { transform: scale(1.04); }
+    .osd-pill-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+    .osd-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.24);
+      overflow: hidden;
+    }
+    .osd-fill {
+      height: 100%;
+      width: 65%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #0078d4);
+      transition: width 0.2s ease;
+    }
+    .fake-taskbar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(12, 18, 32, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .tray-mini {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: #0078d4;
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 800;
+      transition: background 0.2s;
+    }
+    .tray-mini.off { background: #525d6d; }
+
+    /* SHOWCASE SPLIT */
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .feature-list {
+      display: grid;
+      gap: 16px;
+    }
+    .feat-item {
+      display: flex;
+      gap: 14px;
+      padding: 18px;
+      border-radius: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+    .feat-ico {
+      flex: 0 0 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: rgba(0, 120, 212, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      font-size: 1.15rem;
+    }
+    .feat-item h3 { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+    .feat-item p { color: var(--muted); font-size: 0.88rem; }
+
+    /* ARCHITECTURE DIAGRAM */
+    .arch-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px;
+    }
+    .arch-svg { width: 100%; height: auto; display: block; }
+
+    /* INSTALL CARDS */
+    .cards-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+    .dl-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .dl-card.featured {
+      border-color: var(--border-strong);
+      box-shadow: 0 18px 46px rgba(0, 120, 212, 0.18);
+    }
+    .tag-rec {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(52, 211, 153, 0.15);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      color: var(--ok);
+      margin-bottom: 10px;
+    }
+    .dl-card h3 { font-size: 1.25rem; font-weight: 800; margin-bottom: 6px; }
+    .dl-card p { color: var(--muted); font-size: 0.9rem; }
+    .dl-steps {
+      margin-top: 12px;
+      padding-left: 18px;
+      color: #dbeafe;
+      font-size: 0.88rem;
+      display: grid;
+      gap: 6px;
+    }
+
+    /* TABLE */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 13px 18px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      color: #bae6fd;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: rgba(0, 120, 212, 0.1);
+    }
+    tr:last-child td { border-bottom: none; }
+    .badge-on {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--ok);
+    }
+    .badge-opt {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+    }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0 44px;
+      margin-top: 32px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    .foot-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .foot-inner a:hover { color: #fff; }
+
+    @media (max-width: 960px) {
+      .hero-grid, .split, .sim-output, .cards-2 {
+        grid-template-columns: 1fr;
+      }
+      .steps-flow { grid-template-columns: repeat(2, 1fr); }
+      .nav-links { display: none; }
+      .hero { padding-top: 44px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#">
+        <span class="fn-badge">FN</span>
+        <span>FnLockHelper</span>
+        <span class="ver-pill">v1.0.0</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#mo-phong">Mô phỏng</a>
+        <a href="#co-che">Cơ chế</a>
+        <a href="#ban-phim">Bảng phím</a>
+        <a href="#tai-ve">Tải về</a>
+      </nav>
+      <a class="btn btn-primary btn-sm" href="https://github.com/drak905/FnLockHelper/releases/tag/v1.0.0" target="_blank" rel="noopener">
+        Tải v1.0.0
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span class="dot"></span>
+            Mã nguồn mở · Windows 10/11 · ~24 KB
+          </div>
+          <h1>Đảo ngược phím <span class="grad">Fn Lock</span> không cần BIOS</h1>
+          <p class="hero-sub">
+            Bấm trực tiếp <strong>F4–F6</strong> (âm thanh) và <strong>F8–F9</strong> (độ sáng màn hình) không cần giữ phím <code>Fn</code> — dành cho laptop thiếu Fn Lock phần cứng như <strong>COLORFUL L1 (Emdoor EM-336)</strong>. Tự chạy cùng Windows, không cần cài Python hay phần mềm nặng.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://github.com/drak905/FnLockHelper/releases/download/v1.0.0/FnLockHelper_v1.0.0.zip">
+              ⬇ Tải bản ZIP (khuyên dùng)
+            </a>
+            <a class="btn btn-secondary" href="https://github.com/drak905/FnLockHelper/releases/download/v1.0.0/FnLockHelper.exe">
+              Tải file .exe (~24 KB)
+            </a>
+            <a class="btn btn-secondary" href="https://github.com/drak905/FnLockHelper" target="_blank" rel="noopener">
+              GitHub Repo ↗
+            </a>
+          </div>
+          <div class="hero-meta">
+            <span>⚡ Độ trễ hook <strong>&lt; 0.1 ms</strong></span>
+            <span>🔄 Bật/tắt nhanh: <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Esc</kbd></span>
+            <span>🛡️ Giấy phép <strong>MIT</strong></span>
+          </div>
+        </div>
+        <div class="media-frame">
+          <img src="assets/hero-keyboard.jpg" alt="Minh họa bàn phím laptop với các phím chức năng F4, F5, F6, F8, F9 phát sáng xanh" />
+          <div class="media-caption">
+            <span>Ưu tiên trực tiếp F4 · F5 · F6 · F8 · F9</span>
+            <span style="color:#7dd3fc;font-weight:700;">Fn Lock: BẬT</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE SIMULATOR -->
+    <section id="mo-phong">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-label">Thử ngay trên trình duyệt</div>
+          <h2>Mô phỏng cách FnLockHelper hoạt động</h2>
+          <p>Nhấp trực tiếp vào các phím trên hàng <strong>F1–F12</strong> bên dưới, bật/tắt <strong>Fn Lock</strong> bằng nút hoặc tổ hợp <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Esc</kbd> để xem luồng xử lý và thanh OSD thay đổi theo thời gian thực.</p>
+        </div>
+
+        <div class="sim-card">
+          <div class="sim-topbar">
+            <div class="sim-status">
+              <span class="fn-badge" id="simBadge">FN</span>
+              <div class="sim-status-text">
+                <strong id="simStateTitle">Fn Lock: BẬT — Ưu tiên chức năng đa phương tiện</strong>
+                <span id="simStateSub">Nhấn Ctrl + Alt + Esc hoặc bấm nút bên cạnh để chuyển sang F5–F9 chuẩn.</span>
+              </div>
+            </div>
+            <div class="sim-controls">
+              <button class="toggle-btn" id="btnToggleLock" type="button">
+                ⟳ Bật/tắt Fn Lock (Ctrl+Alt+Esc)
+              </button>
+              <label class="opt-chip">
+                <input type="checkbox" id="chkF7" />
+                F7 (Win+P)
+              </label>
+              <label class="opt-chip">
+                <input type="checkbox" id="chkF10" />
+                F10–F12 (Media)
+              </label>
+              <label class="opt-chip">
+                <input type="checkbox" id="chkMod" />
+                Giả lập giữ Alt
+              </label>
+            </div>
+          </div>
+
+          <div class="kb-chassis">
+            <div class="kb-row" id="kbRow">
+              <button class="keycap passive" type="button" data-key="ESC"><span class="k-top">Esc</span><span class="k-ico">⎋</span></button>
+              <button class="keycap passive" type="button" data-key="F1"><span class="k-top">F1</span><span class="k-ico">▭</span></button>
+              <button class="keycap passive" type="button" data-key="F2"><span class="k-top">F2</span><span class="k-ico">☾</span></button>
+              <button class="keycap passive" type="button" data-key="F3"><span class="k-top">F3</span><span class="k-ico">·</span></button>
+              <button class="keycap active-fn" type="button" data-key="F4"><span class="k-top">F4</span><span class="k-ico">🔇</span></button>
+              <button class="keycap active-fn" type="button" data-key="F5"><span class="k-top">F5</span><span class="k-ico">🔉−</span></button>
+              <button class="keycap active-fn" type="button" data-key="F6"><span class="k-top">F6</span><span class="k-ico">🔊+</span></button>
+              <button class="keycap" type="button" data-key="F7"><span class="k-top">F7</span><span class="k-ico">⧉</span></button>
+              <button class="keycap active-fn" type="button" data-key="F8"><span class="k-top">F8</span><span class="k-ico">☀−</span></button>
+              <button class="keycap active-fn" type="button" data-key="F9"><span class="k-top">F9</span><span class="k-ico">☀+</span></button>
+              <button class="keycap" type="button" data-key="F10"><span class="k-top">F10</span><span class="k-ico">⏮</span></button>
+              <button class="keycap" type="button" data-key="F11"><span class="k-top">F11</span><span class="k-ico">⏯</span></button>
+              <button class="keycap" type="button" data-key="F12"><span class="k-top">F12</span><span class="k-ico">⏭</span></button>
+            </div>
+          </div>
+
+          <div class="sim-output">
+            <div class="pipeline">
+              <div class="pipeline-title">Luồng xử lý bên trong Windows</div>
+              <div class="steps-flow">
+                <div class="flow-node" id="node1">
+                  <div class="n-step">Bước 1</div>
+                  <div class="n-name">Phím bấm</div>
+                  <div class="n-val" id="n1Val">Chờ nhấn...</div>
+                </div>
+                <div class="flow-node" id="node2">
+                  <div class="n-step">Bước 2</div>
+                  <div class="n-name">WH_KEYBOARD_LL</div>
+                  <div class="n-val" id="n2Val">Kiểm tra phím</div>
+                </div>
+                <div class="flow-node" id="node3">
+                  <div class="n-step">Bước 3</div>
+                  <div class="n-name">Ánh xạ / Bỏ qua</div>
+                  <div class="n-val" id="n3Val">Sẵn sàng</div>
+                </div>
+                <div class="flow-node" id="node4">
+                  <div class="n-step">Bước 4</div>
+                  <div class="n-name">Thực thi OS</div>
+                  <div class="n-val" id="n4Val">SendInput / WMI</div>
+                </div>
+              </div>
+              <div class="sim-log" id="simLog">
+                Gợi ý: Hãy thử bấm <strong>F5</strong>, <strong>F6</strong>, <strong>F8</strong>, <strong>F9</strong> hoặc bật “Giả lập giữ Alt” rồi bấm <strong>F4</strong> để xem <code>Alt + F4</code> được giữ nguyên!
+              </div>
+            </div>
+
+            <div class="osd-stage">
+              <div class="osd-screen-metrics">
+                <span>Âm lượng: <strong id="lblVol">60%</strong></span>
+                <span>Độ sáng: <strong id="lblBri">65%</strong></span>
+              </div>
+              <div class="osd-pill-wrap">
+                <div class="osd-pill" id="osdPill">
+                  <div class="osd-pill-head">
+                    <span id="osdTitle">☀ Độ sáng</span>
+                    <span id="osdVal">65%</span>
+                  </div>
+                  <div class="osd-track">
+                    <div class="osd-fill" id="osdFill" style="width:65%"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="fake-taskbar">
+                <span class="tray-mini" id="trayMini">FN</span>
+                <span>18:20</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISUAL SHOWCASE -->
+    <section>
+      <div class="container split">
+        <div class="media-frame">
+          <img src="assets/tray-osd-scene.jpg" alt="Minh họa giao diện khay hệ thống và thanh OSD độ sáng nổi trên Windows 11" />
+          <div class="media-caption">
+            <span>Thanh OSD nổi không chiếm focus</span>
+            <span style="color:#7dd3fc;">WMI + SendInput</span>
+          </div>
+        </div>
+        <div class="feature-list">
+          <div class="feat-item">
+            <div class="feat-ico">🎯</div>
+            <div>
+              <h3>Không bao giờ chiếm focus</h3>
+              <p>Cửa sổ OSD dùng cờ <code>WS_EX_NOACTIVATE</code> và <code>WS_EX_TRANSPARENT</code> nên khi chỉnh sáng lúc đang chơi game hay gõ văn bản, chuột và con trỏ không bị giật ra ngoài.</p>
+            </div>
+          </div>
+          <div class="feat-item">
+            <div class="feat-ico">⚡</div>
+            <div>
+              <h3>Chỉnh sáng mượt trên luồng nền</h3>
+              <p>Hook bàn phím chỉ mất dưới <code>0.1 ms</code> để trả về. Mọi lệnh gọi WMI <code>WmiSetBrightness</code> đều chạy riêng trên background worker thread nên giữ <code>F8/F9</code> cực mượt.</p>
+            </div>
+          </div>
+          <div class="feat-item">
+            <div class="feat-ico">🛡️</div>
+            <div>
+              <h3>Bảo toàn phím tắt hệ thống</h3>
+              <p>Kiểm tra trạng thái <code>Ctrl</code>, <code>Alt</code>, <code>Shift</code>, <code>Win</code> trước khi chặn phím — đảm bảo <code>Alt + F4</code>, <code>Ctrl + F5</code>, <code>Shift + F10</code> luôn hoạt động nguyên bản.</p>
+            </div>
+          </div>
+          <div class="feat-item">
+            <div class="feat-ico">🚀</div>
+            <div>
+              <h3>Gọn nhẹ &amp; tự chạy cùng Windows</h3>
+              <p>Biên dịch trực tiếp bằng <code>csc.exe</code> có sẵn trên Windows 10/11, không cần cài Python hay runtime nặng. Tự ghi cấu hình vào <code>config.ini</code> và giữ nguyên khi nâng cấp.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARCHITECTURE DIAGRAM -->
+    <section id="co-che">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-label">Kiến trúc kỹ thuật</div>
+          <h2>Vì sao phải xử lý bằng phần mềm thay vì driver hãng?</h2>
+          <p>Trên nhiều dòng laptop OEM (như nền tảng Emdoor EM-336), phím <code>Fn</code> được chip EC xử lý cứng bên dưới và WMI firmware không cung cấp hàm Fn Lock. FnLockHelper giải quyết gọn ở tầng Windows user-mode.</p>
+        </div>
+
+        <div class="arch-box">
+          <svg class="arch-svg" viewBox="0 0 980 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ luồng xử lý phím của FnLockHelper">
+            <defs>
+              <linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0078d4" stop-opacity="0.35" />
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.14" />
+              </linearGradient>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+              </marker>
+              <marker id="arrY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" />
+              </marker>
+            </defs>
+
+            <!-- Boxes -->
+            <rect x="18" y="88" width="164" height="84" rx="14" fill="#132038" stroke="#475569" stroke-width="1.5"/>
+            <text x="100" y="122" fill="#e2e8f0" font-size="14" font-weight="700" text-anchor="middle" font-family="Be Vietnam Pro, Segoe UI, sans-serif">Bàn phím Laptop</text>
+            <text x="100" y="145" fill="#94a3b8" font-size="11.5" text-anchor="middle" font-family="JetBrains Mono, monospace">F4 / F5 / F6 / F8 / F9</text>
+
+            <rect x="234" y="72" width="190" height="116" rx="14" fill="url(#gBlue)" stroke="#38bdf8" stroke-width="1.8"/>
+            <text x="329" y="108" fill="#bae6fd" font-size="12" font-weight="700" text-anchor="middle" font-family="JetBrains Mono, monospace">WH_KEYBOARD_LL</text>
+            <text x="329" y="132" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle" font-family="Be Vietnam Pro, Segoe UI, sans-serif">Hook (&lt; 0.1 ms)</text>
+            <text x="329" y="154" fill="#cbd5e1" font-size="11" text-anchor="middle" font-family="Be Vietnam Pro, Segoe UI, sans-serif">Bỏ qua LLKHF_INJECTED</text>
+            <text x="329" y="171" fill="#cbd5e1" font-size="11" text-anchor="middle" font-family="Be Vietnam Pro, Segoe UI, sans-serif">Ctrl+Alt+Esc → Bật/Tắt</text>
+
+            <polygon points="560,72 645,130 560,188 475,130" fill="#14223a" stroke="#60a5fa" stroke-width="1.6"/>
+            <text x="560" y="124" fill="#fff" font-size="12.5" font-weight="700" text-anchor="middle" font-family="Be Vietnam Pro, Segoe UI, sans-serif">Có giữ</text>
+            <text x="560" y="141" fill="#7dd3fc" font-size="11" font-weight="600" text-anchor="middle" font-family="JetBrains Mono, monospace">Ctrl/Alt/Shift?</text>
+
+            <!-- Top branch: Media / Volume -->
+            <rect x="708" y="18" width="252" height="72" rx="14" fill="#122742" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="834" y="47" fill="#7dd3fc" font-size="12" font-weight="700" text-anchor="middle" font-family="JetBrains Mono, monospace">SendInput(VK_VOLUME_*)</text>
+            <text x="834" y="69" fill="#e2e8f0" font-size="12" text-anchor="middle" font-family="Be Vietnam Pro, Segoe UI, sans-serif">F4–F6, F7, F10–F12 → OSD Windows</text>
+
+            <!-- Middle branch: Brightness -->
+            <rect x="708" y="102" width="252" height="72" rx="14" fill="#122742" stroke="#34d399" stroke-width="1.5"/>
+            <text x="834" y="131" fill="#6ee7b7" font-size="12" font-weight="700" text-anchor="middle" font-family="JetBrains Mono, monospace">WmiSetBrightness (Thread)</text>
+            <text x="834" y="153" fill="#e2e8f0" font-size="12" text-anchor="middle" font-family="Be Vietnam Pro, Segoe UI, sans-serif">F8 / F9 → Thanh OSD nổi mượt</text>
+
+            <!-- Bottom branch: Bypass -->
+            <rect x="708" y="186" width="252" height="60" rx="14" fill="#2b2414" stroke="#fbbf24" stroke-width="1.5"/>
+            <text x="834" y="213" fill="#fde68a" font-size="12.5" font-weight="700" text-anchor="middle" font-family="Be Vietnam Pro, Segoe UI, sans-serif">CallNextHookEx (Cho đi qua)</text>
+            <text x="834" y="232" fill="#fcd34d" font-size="11" text-anchor="middle" font-family="JetBrains Mono, monospace">Alt+F4, Ctrl+F5, Shift+F10...</text>
+
+            <!-- Arrows -->
+            <line x1="182" y1="130" x2="228" y2="130" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr)"/>
+            <line x1="424" y1="130" x2="469" y2="130" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr)"/>
+            <path d="M 605 100 L 668 54 L 702 54" fill="none" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr)"/>
+            <text x="646" y="45" fill="#7dd3fc" font-size="11" font-weight="700" text-anchor="middle" font-family="Be Vietnam Pro, Segoe UI, sans-serif">Không</text>
+            <line x1="645" y1="130" x2="702" y2="138" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr)"/>
+            <path d="M 605 160 L 668 216 L 702 216" fill="none" stroke="#fbbf24" stroke-width="2" marker-end="url(#arrY)"/>
+            <text x="648" y="233" fill="#fcd34d" font-size="11" font-weight="700" text-anchor="middle" font-family="Be Vietnam Pro, Segoe UI, sans-serif">Có</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- KEY TABLE -->
+    <section id="ban-phim">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-label">Bố cục COLORFUL L1</div>
+          <h2>Bảng ánh xạ phím mặc định</h2>
+          <p>Các phím <code>F1–F3</code> được giữ nguyên hoàn toàn. <code>F7</code> và <code>F10–F12</code> có thể bật thêm trong menu chuột phải biểu tượng <strong>FN</strong>.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Phím</th>
+                <th>Chức năng khi Fn Lock BẬT</th>
+                <th>Cơ chế xử lý</th>
+                <th>Mặc định</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><kbd>F4</kbd></td><td>Tắt / bật tiếng (Mute)</td><td><code>VK_VOLUME_MUTE</code></td><td><span class="badge-on">Bật sẵn</span></td></tr>
+              <tr><td><kbd>F5</kbd></td><td>Giảm âm lượng</td><td><code>VK_VOLUME_DOWN</code></td><td><span class="badge-on">Bật sẵn</span></td></tr>
+              <tr><td><kbd>F6</kbd></td><td>Tăng âm lượng</td><td><code>VK_VOLUME_UP</code></td><td><span class="badge-on">Bật sẵn</span></td></tr>
+              <tr><td><kbd>F7</kbd></td><td>Chuyển màn hình (<code>Win + P</code>)</td><td><code>SendInput(Win+P)</code></td><td><span class="badge-opt">Tùy chọn</span></td></tr>
+              <tr><td><kbd>F8</kbd></td><td>Giảm độ sáng màn hình</td><td><code>WmiSetBrightness (-5%/-10%)</code></td><td><span class="badge-on">Bật sẵn</span></td></tr>
+              <tr><td><kbd>F9</kbd></td><td>Tăng độ sáng màn hình</td><td><code>WmiSetBrightness (+5%/+10%)</code></td><td><span class="badge-on">Bật sẵn</span></td></tr>
+              <tr><td><kbd>F10–F12</kbd></td><td>Bài trước / Phát-Dừng / Bài sau</td><td><code>VK_MEDIA_*</code></td><td><span class="badge-opt">Tùy chọn</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOWNLOAD -->
+    <section id="tai-ve">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-label">Tải xuống · v1.0.0</div>
+          <h2>Chọn cách cài đặt phù hợp với bạn</h2>
+          <p>Dùng cả hai cách đều gọn nhẹ, không có quảng cáo, không theo dõi và hoàn toàn mở mã nguồn trên GitHub.</p>
+        </div>
+
+        <div class="cards-2">
+          <div class="dl-card featured">
+            <div>
+              <span class="tag-rec">Khuyên dùng · Ít bị chặn</span>
+              <h3>FnLockHelper_v1.0.0.zip (~11 KB)</h3>
+              <p>Chứa mã nguồn <code>FnLockHelper.cs</code> cùng script tự biên dịch trên máy bằng <code>csc.exe</code> có sẵn của Windows 10/11.</p>
+              <ol class="dl-steps">
+                <li>Giải nén toàn bộ file ZIP.</li>
+                <li>Nhấp đúp <strong><code>CaiDat.bat</code></strong> để cài (hoặc nâng cấp giữ nguyên <code>config.ini</code>).</li>
+                <li>Gỡ bỏ bất cứ lúc nào bằng <strong><code>GoBo.bat</code></strong>.</li>
+              </ol>
+            </div>
+            <a class="btn btn-primary" href="https://github.com/drak905/FnLockHelper/releases/download/v1.0.0/FnLockHelper_v1.0.0.zip">
+              ⬇ Tải FnLockHelper_v1.0.0.zip
+            </a>
+          </div>
+
+          <div class="dl-card">
+            <div>
+              <span class="tag-rec" style="background:rgba(56,189,248,0.15);border-color:rgba(56,189,248,0.4);color:#7dd3fc;">Nhanh gọn · Chạy ngay</span>
+              <h3>FnLockHelper.exe (~24 KB)</h3>
+              <p>File thực thi độc lập, tải về là chạy luôn không cần bước biên dịch. Tự tạo <code>config.ini</code> và tự khởi động cùng Windows.</p>
+              <ol class="dl-steps">
+                <li>Đặt vào một thư mục cố định (tránh chạy trong <code>Downloads</code>).</li>
+                <li>Nhấp đúp chạy (nếu SmartScreen hỏi, chọn <em>More info → Run anyway</em>).</li>
+                <li>Khi cập nhật, thoát bản cũ rồi chép đè file mới vào đúng chỗ cũ.</li>
+              </ol>
+            </div>
+            <a class="btn btn-secondary" href="https://github.com/drak905/FnLockHelper/releases/download/v1.0.0/FnLockHelper.exe">
+              ⬇ Tải FnLockHelper.exe
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot-inner">
+      <div><strong>FnLockHelper v1.0.0</strong> · Mã nguồn mở theo giấy phép MIT · © 2026 drak905</div>
+      <div style="display:flex;gap:18px;">
+        <a href="https://github.com/drak905/FnLockHelper" target="_blank" rel="noopener">Mã nguồn</a>
+        <a href="https://github.com/drak905/FnLockHelper/releases/tag/v1.0.0" target="_blank" rel="noopener">Release v1.0.0</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      let fnLock = true;
+      let volume = 60;
+      let brightness = 65;
+      let muted = false;
+      let playing = false;
+
+      const badge = document.getElementById("simBadge");
+      const trayMini = document.getElementById("trayMini");
+      const btnToggle = document.getElementById("btnToggleLock");
+      const titleEl = document.getElementById("simStateTitle");
+      const chkF7 = document.getElementById("chkF7");
+      const chkF10 = document.getElementById("chkF10");
+      const chkMod = document.getElementById("chkMod");
+      const logEl = document.getElementById("simLog");
+      const osdPill = document.getElementById("osdPill");
+      const osdTitle = document.getElementById("osdTitle");
+      const osdVal = document.getElementById("osdVal");
+      const osdFill = document.getElementById("osdFill");
+      const lblVol = document.getElementById("lblVol");
+      const lblBri = document.getElementById("lblBri");
+
+      const nodes = [
+        document.getElementById("node1"),
+        document.getElementById("node2"),
+        document.getElementById("node3"),
+        document.getElementById("node4")
+      ];
+      const nVals = [
+        document.getElementById("n1Val"),
+        document.getElementById("n2Val"),
+        document.getElementById("n3Val"),
+        document.getElementById("n4Val")
+      ];
+
+      function isMapped(key) {
+        if (["F4", "F5", "F6", "F8", "F9"].includes(key)) return true;
+        if (key === "F7") return chkF7.checked;
+        if (["F10", "F11", "F12"].includes(key)) return chkF10.checked;
+        return false;
+      }
+
+      function refreshKeys() {
+        badge.textContent = fnLock ? "FN" : "F5";
+        badge.classList.toggle("off", !fnLock);
+        trayMini.textContent = fnLock ? "FN" : "F5";
+        trayMini.classList.toggle("off", !fnLock);
+        btnToggle.classList.toggle("is-off", !fnLock);
+        titleEl.textContent = fnLock
+          ? "Fn Lock: BẬT — Ưu tiên chức năng đa phương tiện"
+          : "Fn Lock: TẮT — Các phím hoạt động như F1–F12 chuẩn";
+
+        document.querySelectorAll(".keycap[data-key]").forEach((el) => {
+          const k = el.dataset.key;
+          if (["ESC", "F1", "F2", "F3"].includes(k)) return;
+          el.classList.toggle("active-fn", fnLock && isMapped(k));
+        });
+      }
+
+      function showOsd(title, pct, labelOverride) {
+        osdTitle.textContent = title;
+        osdVal.textContent = labelOverride !== undefined ? labelOverride : pct + "%";
+        osdFill.style.width = Math.max(0, Math.min(100, pct)) + "%";
+        osdPill.classList.remove("bump");
+        void osdPill.offsetWidth;
+        osdPill.classList.add("bump");
+        setTimeout(() => osdPill.classList.remove("bump"), 180);
+      }
+
+      function lightPipeline(vals, isBypass) {
+        nodes.forEach((n, i) => {
+          n.classList.remove("lit", "bypass");
+          nVals[i].textContent = vals[i];
+          setTimeout(() => {
+            n.classList.add(isBypass && i >= 2 ? "bypass" : "lit");
+          }, i * 55);
+        });
+      }
+
+      function toggleLock() {
+        fnLock = !fnLock;
+        refreshKeys();
+        lightPipeline(["Ctrl+Alt+Esc", "Bắt tổ hợp", "Đảo Fn Lock", fnLock ? "BẬT" : "TẮT"], false);
+        showOsd(fnLock ? "🔒 Fn Lock: BẬT" : "🔓 Fn Lock: TẮT", fnLock ? 100 : 0, fnLock ? "ON" : "OFF");
+        logEl.innerHTML = fnLock
+          ? "Đã <strong>BẬT Fn Lock</strong> — bấm trực tiếp F4–F6, F8–F9 sẽ điều khiển âm lượng và độ sáng."
+          : "Đã <strong>TẮT Fn Lock</strong> — toàn bộ phím F1–F12 trở về chức năng gốc.";
+      }
+
+      function handleKeyPress(key) {
+        const altHeld = chkMod.checked;
+        if (key === "ESC" && altHeld) {
+          logEl.innerHTML = "Giả lập: nhấn <code>Alt + Esc</code> (chỉ <code>Ctrl + Alt + Esc</code> mới bật/tắt Fn Lock).";
+          return;
+        }
+        if (altHeld) {
+          lightPipeline(["Alt + " + key, "Có modifier", "Cho đi qua", key + " gốc"], true);
+          logEl.innerHTML = "Phát hiện giữ phím <strong>Alt</strong> → bỏ qua hook, gửi thẳng <code>Alt + " + key + "</code> cho Windows (ví dụ <code>Alt + F4</code> vẫn đóng cửa sổ bình thường).";
+          return;
+        }
+        if (!fnLock || !isMapped(key)) {
+          lightPipeline([key, "Không ánh xạ", "Cho đi qua", key + " chuẩn"], true);
+          logEl.innerHTML = "Phím <strong>" + key + "</strong> được chuyển nguyên bản sang Windows (" + (!fnLock ? "Fn Lock đang TẮT" : "chưa bật tùy chọn phím này") + ").";
+          return;
+        }
+
+        switch (key) {
+          case "F4":
+            muted = !muted;
+            lblVol.textContent = muted ? "Mute" : volume + "%";
+            lightPipeline(["F4", "Đã chặn", "VK_VOLUME_MUTE", muted ? "Đã tắt tiếng" : "Đã mở tiếng"], false);
+            showOsd(muted ? "🔇 Âm lượng" : "🔊 Âm lượng", muted ? 0 : volume, muted ? "Mute" : volume + "%");
+            logEl.innerHTML = "Chặn <code>F4</code> → gửi <code>VK_VOLUME_MUTE</code> để " + (muted ? "tắt tiếng" : "bật lại tiếng") + ".";
+            break;
+          case "F5":
+            muted = false;
+            volume = Math.max(0, volume - 10);
+            lblVol.textContent = volume + "%";
+            lightPipeline(["F5", "Đã chặn", "VK_VOLUME_DOWN", "Âm lượng " + volume + "%"], false);
+            showOsd("🔉 Âm lượng", volume);
+            logEl.innerHTML = "Chặn <code>F5</code> → gửi <code>VK_VOLUME_DOWN</code> (giảm xuống <strong>" + volume + "%</strong>).";
+            break;
+          case "F6":
+            muted = false;
+            volume = Math.min(100, volume + 10);
+            lblVol.textContent = volume + "%";
+            lightPipeline(["F6", "Đã chặn", "VK_VOLUME_UP", "Âm lượng " + volume + "%"], false);
+            showOsd("🔊 Âm lượng", volume);
+            logEl.innerHTML = "Chặn <code>F6</code> → gửi <code>VK_VOLUME_UP</code> (tăng lên <strong>" + volume + "%</strong>).";
+            break;
+          case "F7":
+            lightPipeline(["F7", "Đã chặn", "SendInput", "Win + P"], false);
+            showOsd("⧉ Chuyển màn hình", 100, "Win+P");
+            logEl.innerHTML = "Chặn <code>F7</code> → gửi tổ hợp <code>Win + P</code> mở bảng chiếu màn hình.";
+            break;
+          case "F8":
+            brightness = Math.max(0, brightness - 5);
+            lblBri.textContent = brightness + "%";
+            lightPipeline(["F8", "Đã chặn", "Worker WMI", "Độ sáng " + brightness + "%"], false);
+            showOsd("☀ Độ sáng", brightness);
+            logEl.innerHTML = "Chặn <code>F8</code> → luồng nền gọi <code>WmiSetBrightness(" + brightness + ")</code> và hiện OSD nổi.";
+            break;
+          case "F9":
+            brightness = Math.min(100, brightness + 5);
+            lblBri.textContent = brightness + "%";
+            lightPipeline(["F9", "Đã chặn", "Worker WMI", "Độ sáng " + brightness + "%"], false);
+            showOsd("☀ Độ sáng", brightness);
+            logEl.innerHTML = "Chặn <code>F9</code> → luồng nền gọi <code>WmiSetBrightness(" + brightness + ")</code> và hiện OSD nổi.";
+            break;
+          case "F10":
+            lightPipeline(["F10", "Đã chặn", "VK_MEDIA_PREV", "Bài trước"], false);
+            showOsd("⏮ Media", 100, "Prev");
+            logEl.innerHTML = "Chặn <code>F10</code> → gửi <code>VK_MEDIA_PREV_TRACK</code> (chuyển bài trước).";
+            break;
+          case "F11":
+            playing = !playing;
+            lightPipeline(["F11", "Đã chặn", "VK_MEDIA_PLAY", playing ? "Đang phát" : "Tạm dừng"], false);
+            showOsd(playing ? "▶ Media" : "⏸ Media", playing ? 100 : 0, playing ? "Play" : "Pause");
+            logEl.innerHTML = "Chặn <code>F11</code> → gửi <code>VK_MEDIA_PLAY_PAUSE</code> (" + (playing ? "Phát" : "Tạm dừng") + ").";
+            break;
+          case "F12":
+            lightPipeline(["F12", "Đã chặn", "VK_MEDIA_NEXT", "Bài sau"], false);
+            showOsd("⏭ Media", 100, "Next");
+            logEl.innerHTML = "Chặn <code>F12</code> → gửi <code>VK_MEDIA_NEXT_TRACK</code> (chuyển bài tiếp theo).";
+            break;
+        }
+      }
+
+      btnToggle.addEventListener("click", toggleLock);
+      chkF7.addEventListener("change", refreshKeys);
+      chkF10.addEventListener("change", refreshKeys);
+
+      document.querySelectorAll(".keycap[data-key]").forEach((el) => {
+        el.addEventListener("click", () => handleKeyPress(el.dataset.key));
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.ctrlKey && e.altKey && e.key === "Escape") {
+          e.preventDefault();
+          toggleLock();
+        }
+      });
+
+      refreshKeys();
+    })();
+  </script>
+</body>
+</html>

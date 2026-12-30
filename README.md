@@ -1,5 +1,7 @@
 # FnLockHelper
 
+> 🌐 **Trang giới thiệu & mô phỏng tương tác:** https://drak905.github.io/FnLockHelper/
+
 Tiện ích **Fn Lock bằng phần mềm** nhỏ gọn (~24 KB) cho Windows 10/11, dành cho các dòng laptop không có phím/đèn Fn Lock phần cứng hoặc tùy chọn trong BIOS — mặc định khớp bố cục phím **COLORFUL L1 (Emdoor EM-336 / BIOS RPL336)**.
 
 Không cần cài Python, Visual Studio hay phần mềm bên thứ ba: mã nguồn C# đơn tệp được biên dịch trực tiếp bằng `csc.exe` (.NET Framework 4.x) có sẵn trên Windows.
